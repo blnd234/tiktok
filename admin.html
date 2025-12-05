@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Location List</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-container {
+            width: 100%;
+            max-width: 1200px;
+            background: #0d0d0d;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(255, 0, 0, 0.5), 0 0 100px rgba(139, 0, 0, 0.3);
+            overflow: hidden;
+            border: 2px solid #8b0000;
+            margin: 20px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #1a0000 0%, #8b0000 50%, #ff0000 100%);
+            border-bottom: 3px solid #ff0000;
+        }
+
+        .admin-header h1 {
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #000000 0%, #8b0000 100%);
+            color: #ffffff;
+            border: 2px solid #ff0000;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #8b0000 0%, #000000 100%);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .locations-list {
+            padding: 30px;
+            background: #1a1a1a;
+        }
+
+        .location-item {
+            background: #0d0d0d;
+            border: 2px solid #8b0000;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .location-item:hover {
+            border-color: #ff0000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+
+        .location-details {
+            flex: 1;
+        }
+
+        .location-details p {
+            margin: 5px 0;
+            color: #ff4444;
+        }
+
+        .location-details strong {
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .location-details span {
+            color: #cc0000;
+            font-family: 'Courier New', monospace;
+        }
+
+        .view-btn {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #8b0000 0%, #ff0000 100%);
+            color: #ffffff;
+            border: 2px solid #ff0000;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .view-btn:hover {
+            background: linear-gradient(135deg, #ff0000 0%, #8b0000 100%);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .delete-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #000000 0%, #8b0000 100%);
+            color: #ffffff;
+            border: 2px solid #ff0000;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(135deg, #8b0000 0%, #000000 100%);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .no-locations {
+            text-align: center;
+            padding: 50px;
+            color: #ff4444;
+            font-size: 1.2em;
+        }
+
+        .map-container {
+            padding: 30px;
+            background: #1a1a1a;
+            border-top: 2px solid #8b0000;
+        }
+
+        #adminMap {
+            width: 100%;
+            height: 500px;
+            border-radius: 10px;
+            border: 2px solid #8b0000;
+            filter: brightness(0.8) contrast(1.2) hue-rotate(330deg);
+        }
+
+        .location-count {
+            color: #ff0000;
+            font-size: 1em;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        /* Tablet styles (481px - 768px) */
+        @media (max-width: 768px) {
+            .admin-container {
+                margin: 15px;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .admin-header h1 {
+                font-size: 1.8em;
+                letter-spacing: 2px;
+            }
+
+            .location-count {
+                font-size: 0.9em;
+            }
+
+            .back-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .locations-list {
+                padding: 20px;
+            }
+
+            .location-item {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .location-details p {
+                font-size: 0.95em;
+            }
+
+            .view-btn, .delete-btn {
+                width: 100%;
+                padding: 12px;
+            }
+
+            .map-container {
+                padding: 20px;
+            }
+
+            #adminMap {
+                height: 350px;
+            }
+        }
+
+        /* Mobile styles (320px - 480px) */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .admin-container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .admin-header {
+                padding: 15px;
+            }
+
+            .admin-header h1 {
+                font-size: 1.4em;
+                letter-spacing: 1px;
+                padding: 10px 0;
+            }
+
+            .location-count {
+                font-size: 0.85em;
+            }
+
+            .back-btn {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+
+            .locations-list {
+                padding: 15px;
+            }
+
+            .location-item {
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+
+            .location-details p {
+                font-size: 0.85em;
+                margin: 3px 0;
+                word-break: break-all;
+            }
+
+            .location-details strong {
+                font-size: 0.9em;
+            }
+
+            .view-btn, .delete-btn {
+                padding: 10px;
+                font-size: 0.85em;
+                letter-spacing: 0.5px;
+            }
+
+            .map-container {
+                padding: 15px;
+            }
+
+            #adminMap {
+                height: 250px;
+                border-radius: 8px;
+            }
+
+            .no-locations {
+                padding: 30px 15px;
+                font-size: 1em;
+            }
+        }
+
+        /* Small mobile styles (max 320px) */
+        @media (max-width: 320px) {
+            body {
+                padding: 5px;
+            }
+
+            .admin-container {
+                margin: 5px;
+                border-radius: 10px;
+            }
+
+            .admin-header {
+                padding: 12px;
+            }
+
+            .admin-header h1 {
+                font-size: 1.2em;
+                letter-spacing: 0.5px;
+            }
+
+            .location-count {
+                font-size: 0.8em;
+            }
+
+            .back-btn {
+                padding: 8px 12px;
+                font-size: 0.8em;
+            }
+
+            .locations-list {
+                padding: 10px;
+            }
+
+            .location-item {
+                padding: 10px;
+            }
+
+            .location-details p {
+                font-size: 0.8em;
+            }
+
+            .view-btn, .delete-btn {
+                padding: 8px;
+                font-size: 0.8em;
+            }
+
+            #adminMap {
+                height: 200px;
+            }
+        }
+
+        /* Large screens (1200px+) */
+        @media (min-width: 1200px) {
+            .admin-container {
+                max-width: 1400px;
+            }
+
+            .admin-header h1 {
+                font-size: 2.3em;
+            }
+
+            .locations-list {
+                padding: 40px;
+            }
+
+            .location-item {
+                padding: 25px;
+            }
+
+            .map-container {
+                padding: 40px;
+            }
+
+            #adminMap {
+                height: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1>ADMIN PANEL</h1>
+                <span class="location-count">Total Locations: <span id="locationCount">0</span></span>
+            </div>
+            <a href="index.html" class="back-btn">Back to Main</a>
+        </div>
+
+        <div class="locations-list" id="locationsList">
+            <div class="no-locations">No locations saved yet</div>
+        </div>
+
+        <div class="map-container">
+            <div id="adminMap"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

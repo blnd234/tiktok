@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title rel="icon" type="image/png" href="ssdd.avif">Myimage</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="splashScreen" class="splash-screen">
+        <img src="ss.jpg" alt="Welcome" style=" width: 100%; ">
+    </div>
+
+    <div class="container">
+        <h1>Location Finder</h1>
+        <div class="info-box">
+            <div class="location-info">
+                <p><strong>Latitude:</strong> <span id="latitude">--</span></p>
+                <p><strong>Longitude:</strong> <span id="longitude">--</span></p>
+                <p><strong>Status:</strong> <span id="status">Waiting for permission...</span></p>
+            </div>
+            <button id="getLocationBtn">Refresh Location</button>
+        </div>
+        <div id="map"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
